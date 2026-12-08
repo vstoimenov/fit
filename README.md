@@ -142,11 +142,12 @@ No name, weight, measurements or e-mail ever go into the image.
 CRON_SECRET>', 'cron_secret');` — until then the job runs and does nothing. `select public.push_cron_status();`
   shows whether it is scheduled; `select * from cron.job_run_details order by start_time desc limit 5;` shows runs.
   Without the keys the card says „скоро“ and nothing is sent. iPhone needs the app on the home screen (iOS 16.4+).
-- **Keep-warm (test phase).** `warm-every-5-min` in pg_cron asks for two public routes and the member pages
-  every five minutes (migrations `20261027160000` and `20261027170000`, Vault `app_url` + `cron_secret`). Vercel
-  keeps one function per route, so each member page is pinged with `x-keep-warm: <CRON_SECRET>`: the proxy lets
-  it through and `requireUser` answers with a redirect once the function is awake. About 100k requests a month. Remove it once real traffic keeps the site
-  warm: `select cron.unschedule('warm-every-5-min');` in the SQL editor.
+- **Keep-warm (switched off).** `warm-every-5-min` in pg_cron asked for two public routes and the member pages
+  every five minutes (migrations `20261027160000` and `20261027170000`, Vault `app_url` + `cron_secret`). That was
+  about 100k function runs a month and a third of the account's Active CPU, so migration `20261208100000`
+  unschedules it; a cold page now costs its first visitor about a second. `run_warm_ping()` and the
+  `x-keep-warm` handling in the proxy and `requireUser` are still in place, so it can return with
+  `select cron.schedule('warm-every-5-min', '*/5 * * * *', $$select public.run_warm_ping()$$);`.
 - **Video player.** YouTube videos play inside our own player (poster, play/pause, seek, mute, fullscreen; YouTube's
   controls, title bar and related videos are never shown). The video must allow embedding on YouTube (default for
   public and unlisted videos). Vimeo and Bunny links still use the provider's own player. Members can mark a workout

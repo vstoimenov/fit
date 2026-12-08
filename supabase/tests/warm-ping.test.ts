@@ -4,10 +4,10 @@ import { adminClient, anonClient, createUser, signedInClient } from "./helpers";
 const admin = adminClient();
 
 describe("keep-warm ping", () => {
-  it("runs every five minutes from pg_cron", async () => {
+  it("is no longer scheduled in pg_cron", async () => {
     const { data, error } = await admin.rpc("warm_cron_status");
     expect(error).toBeNull();
-    expect(data).toMatchObject({ scheduled: true, schedule: "*/5 * * * *", active: true });
+    expect(data).toEqual({ scheduled: false });
   });
 
   it("is not callable by visitors or members", async () => {
