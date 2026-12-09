@@ -145,9 +145,10 @@ CRON_SECRET>', 'cron_secret');` — until then the job runs and does nothing. `s
 - **Keep-warm (switched off).** `warm-every-5-min` in pg_cron asked for two public routes and the member pages
   every five minutes (migrations `20261027160000` and `20261027170000`, Vault `app_url` + `cron_secret`). That was
   about 100k function runs a month and a third of the account's Active CPU, so migration `20261208100000`
-  unschedules it; a cold page now costs its first visitor about a second. `run_warm_ping()` and the
-  `x-keep-warm` handling in the proxy and `requireUser` are still in place, so it can return with
-  `select cron.schedule('warm-every-5-min', '*/5 * * * *', $$select public.run_warm_ping()$$);`.
+  unschedules it; a cold page now costs its first visitor about a second. On the live project the job
+  belongs to another role and could not be unscheduled, so `20261209100000` empties `run_warm_ping()`
+  instead. The `x-keep-warm` handling in the proxy and `requireUser` is still in place: to bring the
+  pings back, restore the function body from `20261027170000` and schedule the job again.
 - **Video player.** YouTube videos play inside our own player (poster, play/pause, seek, mute, fullscreen; YouTube's
   controls, title bar and related videos are never shown). The video must allow embedding on YouTube (default for
   public and unlisted videos). Vimeo and Bunny links still use the provider's own player. Members can mark a workout
